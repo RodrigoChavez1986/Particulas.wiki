@@ -55,79 +55,85 @@ function updateCoords(e) { // Esta función actualiza las coordenadas del punter
     return p;
   }
   
-  function createCircle(x, y) {
-    var p = {};
-    p.x = x;
-    p.y = y;
-    p.color = '#FFF';
-    p.radius = 0.1;
-    p.alpha = .5;
-    p.lineWidth = 6;
-    p.draw = function () {
-      ctx.globalAlpha = p.alpha;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI, true);
-      ctx.lineWidth = p.lineWidth;
-      ctx.strokeStyle = p.color;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    return p;
+  // La siguiente línea de código establece la Función para crear un círculo.
+function createCircle(x, y) {
+  var p = {};
+  p.x = x;
+  p.y = y;
+  p.color = '#FFF';
+  p.radius = 0.1;
+  p.alpha = .5;
+  p.lineWidth = 6;
+  p.draw = function () {
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI, true);
+    ctx.lineWidth = p.lineWidth;
+    ctx.strokeStyle = p.color;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  return p;
+}
+
+// La siguiente línea de código establece la Función para renderizar las partículas.
+function renderParticule(anim) {
+  for (var i = 0; i < anim.animatables.length; i++) {
+    anim.animatables[i].target.draw();
   }
-  
-  function renderParticule(anim) {
-    for (var i = 0; i < anim.animatables.length; i++) {
-      anim.animatables[i].target.draw();
-    }
+}
+
+// La siguiente línea de código establece la Función para animar las partículas.
+function animateParticules(x, y) {
+  var circle = createCircle(x, y);
+  var particules = [];
+  for (var i = 0; i < numberOfParticules; i++) {
+    particules.push(createParticule(x, y));
   }
-  
-  function animateParticules(x, y) {
-    var circle = createCircle(x, y);
-    var particules = [];
-    for (var i = 0; i < numberOfParticules; i++) {
-      particules.push(createParticule(x, y));
-    }
-    anime.timeline().add({
-      targets: particules,
-      x: function (p) { return p.endPos.x; },
-      y: function (p) { return p.endPos.y; },
-      radius: 0.1,
-      duration: anime.random(1200, 1800),
-      easing: 'easeOutExpo',
-      update: renderParticule
-    })
-      .add({
-        targets: circle,
-        radius: anime.random(80, 160),
-        lineWidth: 0,
-        alpha: {
-          value: 0,
-          easing: 'linear',
-          duration: anime.random(600, 800),
-        },
-        duration: anime.random(1200, 1800),
-        easing: 'easeOutExpo',
-        update: renderParticule
-      }, 0);
+  anime.timeline().add({
+    targets: particules,
+    x: function (p) { return p.endPos.x; },
+    y: function (p) { return p.endPos.y; },
+    radius: 0.1,
+    duration: anime.random(1200, 1800),
+    easing: 'easeOutExpo',
+    update: renderParticule
+  })
+  .add({
+    targets: circle,
+    radius: anime.random(80, 160),
+    lineWidth: 0,
+    alpha: {
+      value: 0,
+      easing: 'linear',
+      duration: anime.random(600, 800),
+    },
+    duration: anime.random(1200, 1800),
+    easing: 'easeOutExpo',
+    update: renderParticule
+  }, 0);
+}
+
+// Crea una animación para borrar el lienzo.
+var render = anime({
+  duration: Infinity,
+  update: function () {
+    ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
   }
-  
-  var render = anime({
-    duration: Infinity,
-    update: function () {
-      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-    }
-  });
-  
-  document.addEventListener(tap, function (e) {
-    window.human = true;
-    render.play();
-    updateCoords(e);
-    animateParticules(pointerX, pointerY);
-  }, false);
-  
-  var centerX = window.innerWidth / 2;
-  var centerY = window.innerHeight / 2;
-  
-  
-  setCanvasSize();
-  window.addEventListener('resize', setCanvasSize, false); 
+});
+
+// Detectar el evento clic o toque en el documento
+document.addEventListener(tap, function (e) {
+  window.human = true;
+  render.play();
+  updateCoords(e);
+  animateParticules(pointerX, pointerY);
+}, false);
+
+// Obtener las coordenadas del centro de la ventana
+var centerX = window.innerWidth / 2;
+var centerY = window.innerHeight / 2;
+
+// Establece el tamaño del lienzo y detecta el evento de redimensionamiento de la ventana
+setCanvasSize();
+window.addEventListener('resize', setCanvasSize, false);
